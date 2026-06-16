@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distribusi Key - Br modz, Rapit core, Kiw modz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            overflow: hidden;
+            position: relative;
+        }
+        .header {
+            background: #0f3460;
+            color: white;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+        }
+        .header:active {
+            background: #0a2540;
+        }
+        .header h1 {
+            font-size: 2rem;
+            letter-spacing: 1px;
+        }
+        .header p {
+            font-size: 0.9rem;
+            opacity: 0.85;
+            margin-top: 5px;
+        }
+        .main {
+            padding: 25px;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #0f3460;
+        }
+        select, input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: 0.2s;
+            outline: none;
+        }
+        select:focus, input:focus {
+            border-color: #e94560;
+        }
+        .btn {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            font-size: 1rem;
+            margin-top: 5px;
+        }
+        .btn:hover {
+            background: #c23152;
+            transform: translateY(-1px);
+        }
+        .btn:active {
+            transform: scale(0.98);
+        }
+        .stok-info {
+            background: #f0f4ff;
+            padding: 10px 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #0f3460;
+        }
+        .result {
+            background: #e8f5e9;
+            border-left: 5px solid #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+        .result.show {
+            display: block;
+        }
+        .error {
+            background: #ffebee;
+            border-left: 5px solid #c62828;
+            color: #b71c1c;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+        .error.show {
+            display: block;
+        }
+
+        /* Admin overlay (muncul setelah tap 5x) */
+        .admin-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+        }
+        .admin-overlay.active {
+            display: flex;
+        }
+        .admin-panel {
+            background: white;
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+        }
+        .close-admin {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #aaa;
+            font-weight: bold;
+        }
+        .close-admin:hover {
+            color: #e94560;
+        }
+        .admin-section {
+            margin-bottom: 30px;
+        }
+        .admin-section h3 {
+            color: #0f3460;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e94560;
+            padding-bottom: 5px;
+        }
+        .table-container {
+            margin-top: 10px;
+            max-height: 250px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: #0f3460;
+            color: white;
+            padding: 12px 10px;
+            font-size: 0.9rem;
+            position: sticky;
+            top: 0;
+        }
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9rem;
+        }
+        .key-cell {
+            font-family: monospace;
+            background: #f5f5f5;
+            padding: 3px 8px;
+            border-radius: 5px;
+        }
+        .btn-small {
+            width: auto;
+            padding: 10px 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header" id="headerTap">
+            <h1>🔑 Distribusi Key</h1>
+            <p>Br modz · Rapit core · Kiw modz</p>
+            <small style="opacity:0.6;">ZUL MODZ</small>
+        </div>
+        <div class="main">
+            <!-- Panel Member (selalu terlihat) -->
+            <div class="form-group">
+                <label>Pilih Fitur</label>
+                <select id="fiturMember">
+                    <option value="Br modz">Br modz</option>
+                    <option value="Rapit core">Rapit core</option>
+                    <option value="Kiw modz">Kiw modz</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Pilih Durasi</label>
+                <select id="durasiMember">
+                    <option value="1 DAY">1 DAY</option>
+                    <option value="3 DAY">3 DAY</option>
+                    <option value="7 DAY">7 DAY</option>
+                    <option value="25 DAY">25 DAY</option>
+                    <option value="30 DAY">30 DAY</option>
+                </select>
+            </div>
+            <div class="stok-info" id="stokInfo">Stok tersedia: 0</div>
+            <button class="btn" id="btnAmbilKey">🎁 Ambil Key</button>
+            <div class="result" id="resultMember"></div>
+            <div class="error" id="errorMember"></div>
+        </div>
+    </div>
+
+    <!-- Admin Overlay (hidden) -->
+    <div class="admin-overlay" id="adminOverlay">
+        <div class="admin-panel">
+            <span class="close-admin" id="closeAdmin">&times;</span>
+            <h2 style="color:#0f3460; margin-bottom:20px;">⚙️ Panel Admin</h2>
+
+            <!-- Section Tambah Stok Key Random -->
+            <div class="admin-section">
+                <h3>➕ Tambah Stok Key (Random)</h3>
+                <div class="form-group">
+                    <label>Fitur</label>
+                    <select id="fiturAdminRandom">
+                        <option value="Br modz">Br modz</option>
+                        <option value="Rapit core">Rapit core</option>
+                        <option value="Kiw modz">Kiw modz</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Durasi</label>
+                    <select id="durasiAdminRandom">
+                        <option value="1 DAY">1 DAY</option>
+                        <option value="3 DAY">3 DAY</option>
+                        <option value="7 DAY">7 DAY</option>
+                        <option value="25 DAY">25 DAY</option>
+                        <option value="30 DAY">30 DAY</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Jumlah Key</label>
+                    <input type="number" id="jumlahRandom" min="1" value="1">
+                </div>
+                <button class="btn" id="btnTambahRandom">Tambah Key Random</button>
+                <div class="result" id="resultRandom" style="margin-top:10px;"></div>
+            </div>
+
+            <!-- Section Tambah Key Kustom (req name key) -->
+            <div class="admin-section">
+                <h3>🏷️ Tambah Key Kustom (Nama Key)</h3>
+                <div class="form-group">
+                    <label>Fitur</label>
+                    <select id="fiturAdminCustom">
+                        <option value="Br modz">Br modz</option>
+                        <option value="Rapit core">Rapit core</option>
+                        <option value="Kiw modz">Kiw modz</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Durasi</label>
+                    <select id="durasiAdminCustom">
+                        <option value="1 DAY">1 DAY</option>
+                        <option value="3 DAY">3 DAY</option>
+                        <option value="7 DAY">7 DAY</option>
+                        <option value="25 DAY">25 DAY</option>
+                        <option value="30 DAY">30 DAY</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Nama Key (Key Kustom)</label>
+                    <input type="text" id="namaKeyCustom" placeholder="Masukkan key yang diinginkan">
+                </div>
+                <button class="btn" id="btnTambahCustom">Tambah Key Kustom</button>
+                <div class="result" id="resultCustom" style="margin-top:10px;"></div>
+            </div>
+
+            <!-- Section Daftar Key Sudah Diambil -->
+            <div class="admin-section">
+                <h3>📋 Key Sudah Diambil</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Waktu</th>
+                                <th>Fitur</th>
+                                <th>Durasi</th>
+                                <th>Key</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bodyTabel"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const FITUR_LIST = ["Br modz", "Rapit core", "Kiw modz"];
+        const DURASI_LIST = ["1 DAY", "3 DAY", "7 DAY", "25 DAY", "30 DAY"];
+        const STORAGE_KEY = "distribusiKeyDataV2"; // versi baru dengan queue
+
+        // Data structure: stock = { fitur: { durasi: [key1, key2, ...] } }
+        function loadData() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                try {
+                    const data = JSON.parse(raw);
+                    // Pastikan struktur queue ada untuk semua fitur/durasi
+                    FITUR_LIST.forEach(f => {
+                        if (!data.stock[f]) data.stock[f] = {};
+                        DURASI_LIST.forEach(d => {
+                            if (!Array.isArray(data.stock[f][d])) data.stock[f][d] = [];
+                        });
+                    });
+                    if (!Array.isArray(data.taken_keys)) data.taken_keys = [];
+                    return data;
+                } catch (e) {
+                    console.error("Gagal parse data, reset.");
+                }
+            }
+            // Default kosong
+            const stock = {};
+            FITUR_LIST.forEach(f => {
+                stock[f] = {};
+                DURASI_LIST.forEach(d => {
+                    stock[f][d] = [];
+                });
+            });
+            return { stock, taken_keys: [] };
+        }
+
+        function saveData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function generateRandomKey(length = 16) {
+            const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+            let key = "";
+            for (let i = 0; i < length; i++) {
+                key += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return key;
+        }
+
+        function formatDateTime(isoString) {
+            const d = new Date(isoString);
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        }
+
+        let appData = loadData();
+
+        // Update UI member stok info
+        const stokInfoEl = document.getElementById("stokInfo");
+        function updateStokInfo() {
+            const fitur = document.getElementById("fiturMember").value;
+            const durasi = document.getElementById("durasiMember").value;
+            const stok = appData.stock[fitur][durasi].length;
+            stokInfoEl.textContent = `Stok tersedia: ${stok}`;
+        }
+
+        // Render tabel key di admin
+        function renderTabelKey() {
+            const body = document.getElementById("bodyTabel");
+            body.innerHTML = "";
+            if (appData.taken_keys.length === 0) {
+                body.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;">Belum ada key diambil</td></tr>';
+                return;
+            }
+            appData.taken_keys.slice().reverse().forEach((item, i) => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${appData.taken_keys.length - i}</td>
+                    <td>${formatDateTime(item.waktu_ambil)}</td>
+                    <td>${item.fitur}</td>
+                    <td>${item.durasi}</td>
+                    <td><span class="key-cell">${item.key}</span></td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        // --- Member ambil key ---
+        document.getElementById("fiturMember").addEventListener("change", updateStokInfo);
+        document.getElementById("durasiMember").addEventListener("change", updateStokInfo);
+
+        document.getElementById("btnAmbilKey").addEventListener("click", () => {
+            const errorEl = document.getElementById("errorMember");
+            const resultEl = document.getElementById("resultMember");
+            errorEl.classList.remove("show");
+            resultEl.classList.remove("show");
+
+            const fitur = document.getElementById("fiturMember").value;
+            const durasi = document.getElementById("durasiMember").value;
+            const queue = appData.stock[fitur][durasi];
+
+            if (queue.length === 0) {
+                errorEl.textContent = "❌ Stok key untuk fitur dan durasi ini habis.";
+                errorEl.classList.add("show");
+                return;
+            }
+
+            // Ambil key pertama dari antrian
+            const keyDikeluarkan = queue.shift();
+            appData.taken_keys.push({
+                fitur: fitur,
+                durasi: durasi,
+                key: keyDikeluarkan,
+                waktu_ambil: new Date().toISOString()
+            });
+            saveData(appData);
+            updateStokInfo();
+
+            resultEl.innerHTML = `
+                ✅ Key berhasil diambil!<br>
+                <strong>Fitur :</strong> ${fitur}<br>
+                <strong>Durasi:</strong> ${durasi}<br>
+                <strong>Key  :</strong> <span style="font-family:monospace;background:#f5f5f5;padding:3px 8px;border-radius:5px;">${keyDikeluarkan}</span><br>
+                <small>Simpan key ini, tidak bisa ditampilkan lagi.</small>
+            `;
+            resultEl.classList.add("show");
+
+            // Update tabel admin jika overlay terbuka
+            if (document.getElementById("adminOverlay").classList.contains("active")) {
+                renderTabelKey();
+            }
+        });
+
+        // --- Admin overlay tap 5 kali ---
+        const headerTap = document.getElementById("headerTap");
+        const adminOverlay = document.getElementById("adminOverlay");
+        const closeAdmin = document.getElementById("closeAdmin");
+        let tapCount = 0;
+        let tapTimer = null;
+
+        headerTap.addEventListener("click", () => {
+            tapCount++;
+            if (tapCount === 1) {
+                tapTimer = setTimeout(() => {
+                    tapCount = 0;
+                }, 2000); // reset setelah 2 detik tanpa tap
+            }
+            if (tapCount >= 5) {
+                clearTimeout(tapTimer);
+                tapCount = 0;
+                adminOverlay.classList.add("active");
+                renderTabelKey(); // refresh tabel
+            }
+        });
+
+        closeAdmin.addEventListener("click", () => {
+            adminOverlay.classList.remove("active");
+        });
+
+        // Tutup overlay jika klik di luar panel
+        adminOverlay.addEventListener("click", (e) => {
+            if (e.target === adminOverlay) {
+                adminOverlay.classList.remove("active");
+            }
+        });
+
+        // --- Admin: Tambah stok random ---
+        document.getElementById("btnTambahRandom").addEventListener("click", () => {
+            const fitur = document.getElementById("fiturAdminRandom").value;
+            const durasi = document.getElementById("durasiAdminRandom").value;
+            const jumlah = parseInt(document.getElementById("jumlahRandom").value);
+            if (isNaN(jumlah) || jumlah <= 0) {
+                alert("Jumlah harus angka positif.");
+                return;
+            }
+            const queue = appData.stock[fitur][durasi];
+            for (let i = 0; i < jumlah; i++) {
+                queue.push(generateRandomKey());
+            }
+            saveData(appData);
+            document.getElementById("resultRandom").innerHTML = `✅ ${jumlah} key random ditambahkan ke ${fitur} - ${durasi}. Stok sekarang: ${queue.length}`;
+            document.getElementById("resultRandom").classList.add("show");
+            updateStokInfo();
+        });
+
+        // --- Admin: Tambah key kustom (req name key) ---
+        document.getElementById("btnTambahCustom").addEventListener("click", () => {
+            const fitur = document.getElementById("fiturAdminCustom").value;
+            const durasi = document.getElementById("durasiAdminCustom").value;
+            const namaKey = document.getElementById("namaKeyCustom").value.trim();
+            if (namaKey === "") {
+                alert("Nama key tidak boleh kosong.");
+                return;
+            }
+            const queue = appData.stock[fitur][durasi];
+            queue.push(namaKey);
+            saveData(appData);
+            document.getElementById("resultCustom").innerHTML = `✅ Key kustom "<strong>${namaKey}</strong>" ditambahkan ke ${fitur} - ${durasi}. Stok sekarang: ${queue.length}`;
+            document.getElementById("resultCustom").classList.add("show");
+            document.getElementById("namaKeyCustom").value = ""; // bersihkan input
+            updateStokInfo();
+        });
+
+        // Inisialisasi
+        updateStokInfo();
+    </script>
+</body>
+</html>
